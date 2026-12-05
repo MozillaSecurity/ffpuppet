@@ -89,7 +89,7 @@ class MinidumpParser:
         extra = dmp.with_suffix(".extra")
         metadata: dict[str, str] = {}
         if extra.is_file():
-            with extra.open("r") as extra_fp:
+            with extra.open("r", encoding="utf-8", errors="replace") as extra_fp:
                 try:
                     extra_data = load(extra_fp)
                 except JSONDecodeError:
@@ -277,7 +277,7 @@ class MinidumpParser:
         """
         prioritize: set[str] = set()
         for entry in sorted(src_dir.glob("*.extra")):
-            with entry.open("r") as out_fp:
+            with entry.open("r", encoding="utf-8", errors="replace") as out_fp:
                 try:
                     extra_data = load(out_fp)
                 except JSONDecodeError:

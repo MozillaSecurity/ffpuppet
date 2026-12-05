@@ -308,6 +308,10 @@ def test_minidump_parser_06(tmp_path):
     # corrupt (bad json) .extra file
     (tmp_path / "c.extra").write_text("!")
     assert MinidumpParser.dmp_files(tmp_path)
+    (tmp_path / "c.extra").unlink()
+    # .extra file containing invalid UTF-8
+    (tmp_path / "b.extra").write_bytes(b'{"MozCrashReason":"\xe5bad","x":1}')
+    assert MinidumpParser.dmp_files(tmp_path)[0] == (tmp_path / "b.dmp")
 
 
 def test_minidump_parser_missing_crashing_thread_and_pid(tmp_path):
@@ -334,3 +338,8 @@ def test_minidump_parser_metadata(tmp_path):
     # invalid .extra file
     (tmp_path / "out.extra").write_text("!")
     assert not MinidumpParser._metadata(tmp_path / "out.dmp", ("a", "c"))
+    # .extra file containing invalid UTF-8
+    (tmp_path / "out.extra").write_bytes(b'{"a":"\xe5bad","c":"3"}')
+    result = MinidumpParser._metadata(tmp_path / "out.dmp", ("a", "c"))
+    assert result["a"] == "\N{REPLACEMENT CHARACTER}bad"
+    assert result["c"] == "3"
